@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What sounds interesting to you?</title>
+<meta name="description" content="A low-pressure tool to help young adults explore interests and get unstuck — no right answers, nothing to decide.">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --surface-2: #F4F3EF;
+  --border: rgba(0,0,0,0.09);
+  --border-strong: rgba(0,0,0,0.16);
+  --text-primary: #1C1C1A;
+  --text-secondary: #5A5A56;
+  --text-tertiary: #9A9994;
+  --purple-light: #EEEDFE;
+  --purple-mid: #7F77DD;
+  --purple-dark: #3C3489;
+  --teal-light: #E1F5EE;
+  --teal-mid: #1D9E75;
+  --teal-dark: #085041;
+  --amber-light: #FAEEDA;
+  --amber-mid: #BA7517;
+  --amber-dark: #412402;
+  --coral-light: #FAECE7;
+  --coral-mid: #D85A30;
+  --coral-dark: #4A1B0C;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1A1A18;
+    --surface: #242422;
+    --surface-2: #2E2E2B;
+    --border: rgba(255,255,255,0.09);
+    --border-strong: rgba(255,255,255,0.16);
+    --text-primary: #F0EFE8;
+    --text-secondary: #A8A79F;
+    --text-tertiary: #68675F;
+    --purple-light: #26215C;
+    --purple-mid: #AFA9EC;
+    --purple-dark: #EEEDFE;
+    --teal-light: #04342C;
+    --teal-mid: #5DCAA5;
+    --teal-dark: #E1F5EE;
+    --amber-light: #412402;
+    --amber-mid: #EF9F27;
+    --amber-dark: #FAEEDA;
+    --coral-light: #4A1B0C;
+    --coral-mid: #F0997B;
+    --coral-dark: #FAECE7;
+  }
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding-bottom: 5rem;
+}
+
+.page {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+/* Header */
+.header { margin-bottom: 3rem; }
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--purple-mid);
+  margin-bottom: 0.75rem;
+}
+
+.header h1 {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.header-intro {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  padding: 0.875rem 1.125rem;
+  border-left: 2px solid var(--purple-mid);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--purple-light);
+}
+
+/* Progress */
+.progress-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 2.5rem;
+  align-items: center;
+}
+
+.progress-step {
+  height: 3px;
+  flex: 1;
+  border-radius: 2px;
+  background: var(--border-strong);
+  transition: background 0.3s;
+}
+
+.progress-step.active { background: var(--purple-mid); }
+.progress-step.done { background: var(--teal-mid); }
+
+.progress-label {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  margin-left: 4px;
+}
+
+/* Sections */
+.section { margin-bottom: 2.75rem; }
+
+.section-header { margin-bottom: 1rem; }
+
+.section-num {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 0.3rem;
+}
+
+.section-q {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+  letter-spacing: -0.01em;
+}
+
+.section-hint {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+.divider {
+  border: none;
+  border-top: 0.5px solid var(--border);
+  margin: 2.5rem 0;
+}
+
+/* Cards grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 10px;
+}
+
+.card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 14px 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  width: 100%;
+}
+
+.card:hover { border-color: var(--border-strong); }
+.card:active { transform: scale(0.98); }
+
+.card.selected {
+  border-color: var(--purple-mid);
+  background: var(--purple-light);
+}
+
+.card-emoji {
+  font-size: 22px;
+  margin-bottom: 8px;
+  display: block;
+  line-height: 1;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  display: block;
+  margin-bottom: 3px;
+}
+
+.card-sub {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  display: block;
+  line-height: 1.4;
+}
+
+.card.selected .card-title { color: var(--purple-dark); }
+.card.selected .card-sub { color: var(--purple-mid); }
+
+.check-badge {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--purple-mid);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.card.selected .check-badge { display: flex; }
+.check-badge svg { width: 9px; height: 9px; stroke: #fff; fill: none; stroke-width: 2.5; }
+
+/* Sliders */
+.slider-block {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.slider-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+.slider-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.slider-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider-end {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  min-width: 70px;
+}
+
+.slider-end.right { text-align: right; }
+
+input[type=range] {
+  flex: 1;
+  accent-color: var(--purple-mid);
+  cursor: pointer;
+}
+
+.slider-readout {
+  text-align: center;
+  font-size: 12px;
+  color: var(--purple-mid);
+  font-weight: 500;
+  margin-top: 6px;
+}
+
+/* Pills */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  border: 0.5px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  padding: 7px 15px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+  line-height: 1.3;
+  font-family: inherit;
+}
+
+.pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+.pill:active { transform: scale(0.97); }
+
+.pill.feel.selected {
+  border-color: var(--teal-mid);
+  background: var(--teal-light);
+  color: var(--teal-dark);
+}
+
+.pill.worry.selected {
+  border-color: var(--amber-mid);
+  background: var(--amber-light);
+  color: var(--amber-dark);
+}
+
+/* Results */
+.results-section { animation: fadein 0.3s ease; }
+
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.results-intro {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: 1.25rem;
+}
+
+.results-list { margin-bottom: 1rem; }
+
+.result-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.result-item:last-child { border-bottom: none; }
+
+.result-rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.result-rank.high { background: var(--purple-light); color: var(--purple-dark); }
+.result-rank.mid { background: var(--teal-light); color: var(--teal-dark); }
+.result-rank.low { background: var(--surface-2); color: var(--text-tertiary); }
+
+.result-body { flex: 1; }
+
+.result-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+.result-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.result-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.result-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-tertiary);
+  border: 0.5px solid var(--border);
+}
+
+.results-note {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  font-style: italic;
+  line-height: 1.6;
+  padding: 0.75rem 1rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  margin-top: 1rem;
+}
+
+/* Export */
+.export-card {
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 1.25rem;
+  margin-top: 2rem;
+}
+
+.export-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+
+.export-sub {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-bottom: 0.75rem;
+}
+
+.export-box {
+  background: var(--surface-2);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.875rem 1rem;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  min-height: 80px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 0.875rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn {
+  padding: 8px 18px;
+  font-size: 13px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  color: var(--text-primary);
+  transition: background 0.12s, transform 0.1s;
+  font-family: inherit;
+  line-height: 1.4;
+}
+
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: scale(0.97); }
+
+.btn.primary {
+  background: var(--purple-mid);
+  color: #fff;
+  border-color: transparent;
+}
+
+.btn.primary:hover { opacity: 0.88; background: var(--purple-mid); }
+
+.copy-confirm {
+  font-size: 12px;
+  color: var(--teal-mid);
+  display: none;
+  align-items: center;
+  gap: 5px;
+}
+
+.copy-confirm.visible { display: flex; }
+.copy-confirm svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+
+/* Footer */
+.footer {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 0.5px solid var(--border);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-align: center;
+  line-height: 1.7;
+}
+
+.empty-state {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  font-style: italic;
+  padding: 0.5rem 0;
+}
+
+/* Responsive */
+@media (max-width: 500px) {
+  .page { padding: 2rem 1rem; }
+  .header h1 { font-size: 22px; }
+  .cards-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .slider-end { min-width: 55px; font-size: 10px; }
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+  .btn-row, .export-card .btn-row { display: none; }
+  .export-box { max-height: none; }
+}
+</style>
+</head>
+<body>
+<main class="page" role="main">
+
+  <header class="header">
+    <div class="eyebrow">Interest explorer</div>
+    <h1>What sounds interesting to you right now?</h1>
+    <p class="header-intro">
+      There are no right answers here, and nothing to decide. This isn't a test or a career quiz — it's just a way to notice what you're drawn to. Pick whatever feels true, skip whatever doesn't, and change your mind as many times as you want.
+    </p>
+  </header>
+
+  <div class="progress-bar" role="progressbar" aria-label="Your progress through the explorer">
+    <div class="progress-step active" id="prog-1"></div>
+    <div class="progress-step" id="prog-2"></div>
+    <div class="progress-step" id="prog-3"></div>
+    <div class="progress-step" id="prog-4"></div>
+    <span class="progress-label" id="prog-label">Section 1 of 4</span>
+  </div>
+
+  <!-- Section 1 -->
+  <section class="section" aria-labelledby="s1-heading">
+    <div class="section-header">
+      <div class="section-num">Section 1</div>
+      <h2 class="section-q" id="s1-heading">What sounds kind of interesting?</h2>
+      <p class="section-hint">Pick as many or as few as feel right. Even a tiny flicker of interest counts.</p>
+    </div>
+    <div class="cards-grid" id="interest-cards" role="group" aria-label="Interest areas"></div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- Section 2 -->
+  <section class="section" aria-labelledby="s2-heading">
+    <div class="section-header">
+      <div class="section-num">Section 2</div>
+      <h2 class="section-q" id="s2-heading">What kind of environment feels okay?</h2>
+      <p class="section-hint">Slide to wherever feels true — or leave them where they are.</p>
+    </div>
+    <div id="sliders-container"></div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- Section 3 -->
+  <section class="section" aria-labelledby="s3-heading">
+    <div class="section-header">
+      <div class="section-num">Section 3</div>
+      <h2 class="section-q" id="s3-heading">What would feel good about a day?</h2>
+      <p class="section-hint">Pick anything that sounds nice, even a little bit.</p>
+    </div>
+    <div class="pill-row" id="feel-pills" role="group" aria-label="Things that would feel good"></div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- Section 4 -->
+  <section class="section" aria-labelledby="s4-heading">
+    <div class="section-header">
+      <div class="section-num">Section 4</div>
+      <h2 class="section-q" id="s4-heading">What sounds hard or draining?</h2>
+      <p class="section-hint">These matter just as much. Knowing what you don't want is useful too.</p>
+    </div>
+    <div class="pill-row" id="worry-pills" role="group" aria-label="Things that feel hard"></div>
+  </section>
+
+  <!-- Results -->
+  <div id="results-area" style="display:none">
+    <hr class="divider">
+    <section class="results-section" aria-labelledby="results-heading">
+      <div class="section-header">
+        <div class="section-num">What this might point to</div>
+        <h2 class="section-q" id="results-heading">Things that might be worth exploring</h2>
+      </div>
+      <p class="results-intro">
+        Based on what you picked, here are some directions that came up — not as decisions, just as ideas. The ones with a purple circle matched most closely; green is still worth a look; gray is a maybe.
+      </p>
+      <div class="results-list" id="results-list" role="list"></div>
+      <p class="results-note">
+        These suggestions are a starting point, not a plan. If something here sounds even a little interesting, that's worth paying attention to. If nothing does, that's information too.
+      </p>
+
+      <div class="export-card">
+        <div class="export-label">Want to save or share your results?</div>
+        <p class="export-sub">Copy the text below and paste it into a note, message, or email — or print the page.</p>
+        <div class="export-box" id="export-box" aria-label="Your results summary"></div>
+        <div class="btn-row">
+          <button class="btn primary" onclick="copyResults()">Copy to clipboard</button>
+          <button class="btn" onclick="window.print()">Print page</button>
+          <div class="copy-confirm" id="copy-confirm" role="status" aria-live="polite">
+            <svg viewBox="0 0 13 13"><polyline points="1.5,6.5 5,10 11.5,3"/></svg>
+            Copied!
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <p>There's no deadline. Come back whenever. Things change — and so will your answers.</p>
+  </footer>
+
+</main>
+<script>
+const interests = [
+  { id:'making', emoji:'🧶', title:'Making things by hand', sub:'Crafts, sewing, building, fixing' },
+  { id:'drawing', emoji:'✏️', title:'Drawing & illustration', sub:'Sketching, painting, visual art' },
+  { id:'reading', emoji:'📖', title:'Reading & stories', sub:'Books, fiction, finding new worlds' },
+  { id:'food', emoji:'🍳', title:'Food & cooking', sub:'Making, decorating, experimenting' },
+  { id:'animals', emoji:'🐾', title:'Animals & nature', sub:'Pets, wildlife, being outdoors' },
+  { id:'helping', emoji:'🤝', title:'Helping people', sub:'Supporting, listening, being useful' },
+  { id:'design', emoji:'🎨', title:'Design & aesthetics', sub:'Colour, patterns, how things look' },
+  { id:'teaching', emoji:'💡', title:'Sharing what I know', sub:'Explaining, demonstrating, guiding' },
+  { id:'writing', emoji:'📝', title:'Writing', sub:'Stories, essays, journalling, words' },
+  { id:'plants', emoji:'🌿', title:'Plants & gardening', sub:'Growing things, being outside' },
+  { id:'tech', emoji:'💻', title:'Technology & computers', sub:'Building things, coding, digital tools' },
+  { id:'music', emoji:'🎵', title:'Music', sub:'Listening, making, performing' },
+  { id:'people', emoji:'👥', title:'Being around people', sub:'Community, events, connection' },
+  { id:'kids', emoji:'⭐', title:'Working with young people', sub:'Teaching, playing, mentoring' },
+  { id:'movement', emoji:'🏃', title:'Movement & sport', sub:'Physical activity, being active' },
+  { id:'organising', emoji:'📋', title:'Organising & planning', sub:'Systems, lists, making things work' },
+  { id:'science', emoji:'🔬', title:'Science & how things work', sub:'Curiosity, research, understanding' },
+  { id:'business', emoji:'💼', title:'Business & entrepreneurship', sub:'Making something, selling, building' },
+];
+
+const slidersData = [
+  { id:'social', name:'Working alone vs. with other people', left:'Alone', right:'With others', val:3 },
+  { id:'variety', name:'Familiar routine vs. always something new', left:'Same routine', right:'Always changing', val:3 },
+  { id:'pace', name:'Slow and steady vs. fast-paced', left:'Slow & steady', right:'Fast-paced', val:3 },
+  { id:'creative', name:'How creative does it need to feel?', left:'Doesn\'t matter', right:'Very creative', val:3 },
+  { id:'pressure', name:'How much pressure feels okay?', left:'None at all', right:'Some is fine', val:3 },
+  { id:'indoors', name:'Indoor vs. outdoor environment', left:'Indoors', right:'Outdoors', val:3 },
+];
+
+const readouts = ['Not at all', 'A little', 'Somewhere in the middle', 'Quite a bit', 'Very much'];
+
+const feelOptions = [
+  'Making something I can see or hold',
+  'Helping someone have a better day',
+  'Learning something I didn\'t know before',
+  'Working at my own pace',
+  'Feeling calm and not rushed',
+  'Being creative',
+  'Feeling useful',
+  'Having a reason to leave the house',
+  'Being around interesting people',
+  'Working on something I care about',
+  'Quiet and no interruptions',
+  'Doing something physical',
+  'Solving a problem',
+  'Having a clear routine',
+  'Animals being nearby',
+  'Being trusted to work independently',
+];
+
+const worryOptions = [
+  'Too many people at once',
+  'Having to speak in front of others',
+  'Loud or chaotic environments',
+  'Strict deadlines',
+  'Having to decide things quickly',
+  'Being watched or evaluated',
+  'Lots of responsibility too soon',
+  'Unpredictable days',
+  'Making mistakes in front of others',
+  'Talking to strangers',
+  'Being stuck inside all day',
+  'Repetitive tasks with no variety',
+  'Conflict or difficult conversations',
+  'Not knowing what\'s expected',
+  'Having to ask for help',
+  'Sitting still for too long',
+];
+
+const suggestions = [
+  {
+    title: 'Selling handmade items or patterns online',
+    sub: 'Etsy, Ravelry, and similar platforms let you sell physical items or digital patterns. Digital products mean you design once and sell many times, with no deadlines or production pressure.',
+    tags: ['Creative', 'Self-paced', 'From home'],
+    match: si => si.has('making') || si.has('design'),
+    score: (si, sv, sf, sw) => (si.has('making')?3:0)+(si.has('design')?1:0)+(sf.has('Working at my own pace')?1:0)
+  },
+  {
+    title: 'Volunteering at a library',
+    sub: 'Libraries have flexible volunteer roles — shelving books, helping with events, running reading groups or craft sessions. Quiet, low-pressure, and full of interesting people.',
+    tags: ['Quiet', 'Flexible', 'Community'],
+    match: si => si.has('reading') || si.has('helping') || si.has('kids'),
+    score: (si, sv, sf, sw) => (si.has('reading')?2:0)+(si.has('helping')?1:0)+(si.has('kids')?1:0)+(sf.has('Feeling calm and not rushed')?1:0)
+  },
+  {
+    title: 'Animal shelter or rescue volunteering',
+    sub: 'Animals don\'t make demands or ask loaded questions. The work is calm and purposeful, usually just a few hours at a time, and the emotional rewards are real.',
+    tags: ['Outdoors/indoor', 'Calming', 'Purposeful'],
+    match: si => si.has('animals'),
+    score: (si, sv, sf, sw) => (si.has('animals')?3:0)+(sf.has('Animals being nearby')?2:0)+(sf.has('Feeling useful')?1:0)
+  },
+  {
+    title: 'Sharing art or creative work online',
+    sub: 'Building a creative presence at your own pace — Tumblr, Instagram, or dedicated art communities. No face-to-face pressure, your own schedule, and communities built around exactly what you make.',
+    tags: ['Creative', 'Self-paced', 'Online'],
+    match: si => si.has('drawing') || si.has('making') || (si.has('tech') && si.has('design')),
+    score: (si, sv, sf, sw) => (si.has('drawing')?2:0)+(si.has('making')?1:0)+(si.has('design')?1:0)
+  },
+  {
+    title: 'Part-time at a bookshop, craft store, or plant nursery',
+    sub: 'Low-stakes, familiar territory, colleagues who probably share your interests. "Just to have some money and get out of the house" is a completely valid reason to work somewhere.',
+    tags: ['Part-time', 'Low pressure', 'Social'],
+    match: si => si.has('reading') || si.has('making') || si.has('plants'),
+    score: (si, sv, sf, sw) => (si.has('reading')?1:0)+(si.has('making')?1:0)+(si.has('plants')?2:0)+(sf.has('Having a reason to leave the house')?1:0)
+  },
+  {
+    title: 'Writing — stories, journalling, zines, blogging',
+    sub: 'A world you control entirely: your pace, your voice, no one watching. Zine fairs, online communities, and Substack all offer ways to share writing without much pressure.',
+    tags: ['Solo', 'Creative', 'From home'],
+    match: si => si.has('writing') || si.has('reading'),
+    score: (si, sv, sf, sw) => (si.has('writing')?3:0)+(si.has('reading')?1:0)
+  },
+  {
+    title: 'Helping with children\'s programs or tutoring',
+    sub: 'Story time sessions, craft workshops, library kids\' programs, or tutoring younger students. Creative, purposeful, and children tend to be low-judgment company.',
+    tags: ['People-facing', 'Creative', 'Meaningful'],
+    match: si => si.has('kids') || si.has('teaching'),
+    score: (si, sv, sf, sw) => (si.has('kids')?3:0)+(si.has('teaching')?2:0)+(sf.has('Helping someone have a better day')?1:0)
+  },
+  {
+    title: 'Gardening, plant care, or horticulture',
+    sub: 'Working with plants — at a nursery, community garden, or private homes. Physical, seasonal, satisfying, and largely quiet. Skills build fast and the results are visible.',
+    tags: ['Outdoors', 'Physical', 'Calm'],
+    match: si => si.has('plants') || si.has('movement'),
+    score: (si, sv, sf, sw) => (si.has('plants')?3:0)+(si.has('movement')?1:0)+(sf.has('Doing something physical')?1:0)
+  },
+  {
+    title: 'Food, baking, or catering',
+    sub: 'From home baking to assisting at a catering company or café. Creative and hands-on, with visible results and real skills that build quickly.',
+    tags: ['Creative', 'Hands-on', 'Team or solo'],
+    match: si => si.has('food'),
+    score: (si, sv, sf, sw) => (si.has('food')?3:0)+(si.has('making')?1:0)+(sf.has('Making something I can see or hold')?1:0)
+  },
+  {
+    title: 'Freelance or entry-level design work',
+    sub: 'Graphic design, illustration, social media graphics, or UI design — platforms like Fiverr let you start small. Works well alongside building a portfolio at your own pace.',
+    tags: ['Creative', 'Flexible', 'Skill-building'],
+    match: si => si.has('design') && (si.has('tech') || si.has('drawing')),
+    score: (si, sv, sf, sw) => (si.has('design')?2:0)+(si.has('drawing')?2:0)+(si.has('tech')?1:0)
+  },
+  {
+    title: 'Tech, coding, or digital making',
+    sub: 'Anything from building websites to game development to editing videos. Strong online communities, self-paced learning resources, and no requirement to start by talking to anyone.',
+    tags: ['Problem-solving', 'Flexible', 'Remote-friendly'],
+    match: si => si.has('tech'),
+    score: (si, sv, sf, sw) => (si.has('tech')?3:0)+(si.has('organising')?1:0)+(si.has('science')?1:0)
+  },
+  {
+    title: 'Joining a creative community or group',
+    sub: 'Not a job — just finding your people. A local crochet circle, life drawing group, music session, writers\' meetup, or zine fair. Being around others who make things can be steadying in a way a plan often isn\'t.',
+    tags: ['Social', 'Low-pressure', 'Identity'],
+    match: si => si.has('people') || si.has('making') || si.has('drawing') || si.has('music') || si.has('writing'),
+    score: (si, sv, sf, sw) => (si.has('people')?2:0)+(si.has('making')?1:0)+(si.has('music')?1:0)+(sf.has('Being around interesting people')?2:0)
+  },
+  {
+    title: 'Music — performing, teaching, or recording',
+    sub: 'Playing at open mics, teaching beginners, recording at home, or joining a band or ensemble. Music works at almost any level of commitment.',
+    tags: ['Creative', 'Social or solo', 'Flexible'],
+    match: si => si.has('music'),
+    score: (si, sv, sf, sw) => (si.has('music')?3:0)+(si.has('teaching')?1:0)
+  },
+  {
+    title: 'Sports coaching, fitness instruction, or outdoor guiding',
+    sub: 'Leading beginner classes, coaching kids, or working as a trail guide. Physically active, people-focused, and outdoors — if that combination sounds right, it\'s worth exploring.',
+    tags: ['Active', 'Outdoors', 'People-facing'],
+    match: si => si.has('movement') && (si.has('people') || si.has('teaching')),
+    score: (si, sv, sf, sw) => (si.has('movement')?2:0)+(si.has('teaching')?1:0)+(si.has('people')?1:0)
+  },
+  {
+    title: 'Healthcare support, care work, or social services',
+    sub: 'Support worker, healthcare assistant, or community volunteer roles. Demanding at times, but deeply purposeful for people who are genuinely energised by helping others.',
+    tags: ['Meaningful', 'People-focused', 'Skill-building'],
+    match: si => si.has('helping') && (si.has('people') || si.has('science')),
+    score: (si, sv, sf, sw) => (si.has('helping')?3:0)+(si.has('people')?1:0)+(sf.has('Helping someone have a better day')?2:0)
+  },
+  {
+    title: 'Starting something small of your own',
+    sub: 'A micro-business, a side project, a market stall, a small service. It doesn\'t need a business plan or a loan — starting small and seeing what happens is a legitimate strategy.',
+    tags: ['Independent', 'Creative', 'Your own pace'],
+    match: si => si.has('business') || (si.has('making') && si.has('people')),
+    score: (si, sv, sf, sw) => (si.has('business')?3:0)+(si.has('making')?1:0)+(si.has('organising')?1:0)
+  },
+];
+
+let selectedInterests = new Set();
+let sliderVals = {};
+let selectedFeels = new Set();
+let selectedWorries = new Set();
+
+function updateProgress() {
+  const total = selectedInterests.size + selectedFeels.size + selectedWorries.size;
+  const hasSliders = Object.values(sliderVals).some(v => v !== 3);
+  const steps = [selectedInterests.size > 0, hasSliders, selectedFeels.size > 0, selectedWorries.size > 0];
+  steps.forEach((done, i) => {
+    const el = document.getElementById('prog-' + (i+1));
+    if (done) el.className = 'progress-step done';
+    else if (i === steps.findIndex(s => !s)) el.className = 'progress-step active';
+    else el.className = 'progress-step';
+  });
+  const completed = steps.filter(Boolean).length;
+  document.getElementById('prog-label').textContent = completed === 4 ? 'All done ✓' : `Section ${Math.min(completed+1, 4)} of 4`;
+}
+
+function buildInterests() {
+  const grid = document.getElementById('interest-cards');
+  interests.forEach(item => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'card';
+    card.setAttribute('aria-pressed', 'false');
+    card.setAttribute('aria-label', item.title + ': ' + item.sub);
+    card.innerHTML = `
+      <span class="card-emoji" aria-hidden="true">${item.emoji}</span>
+      <span class="card-title">${item.title}</span>
+      <span class="card-sub">${item.sub}</span>
+      <span class="check-badge" aria-hidden="true"><svg viewBox="0 0 10 10"><polyline points="2,5 4.5,7.5 8,3"/></svg></span>
+    `;
+    card.addEventListener('click', () => {
+      const sel = selectedInterests.has(item.id);
+      if (sel) { selectedInterests.delete(item.id); card.classList.remove('selected'); card.setAttribute('aria-pressed','false'); }
+      else { selectedInterests.add(item.id); card.classList.add('selected'); card.setAttribute('aria-pressed','true'); }
+      updateResults(); updateProgress();
+    });
+    grid.appendChild(card);
+  });
+}
+
+function buildSliders() {
+  const container = document.getElementById('sliders-container');
+  slidersData.forEach(s => {
+    sliderVals[s.id] = s.val;
+    const block = document.createElement('div');
+    block.className = 'slider-block';
+    block.innerHTML = `
+      <div class="slider-name">${s.name}</div>
+      <div class="slider-track">
+        <span class="slider-end">${s.left}</span>
+        <input type="range" min="1" max="5" step="1" value="${s.val}" aria-label="${s.name}" data-id="${s.id}">
+        <span class="slider-end right">${s.right}</span>
+      </div>
+      <div class="slider-readout" id="sval-${s.id}">${readouts[s.val - 1]}</div>
+    `;
+    container.appendChild(block);
+    block.querySelector('input').addEventListener('input', e => {
+      const v = parseInt(e.target.value);
+      sliderVals[s.id] = v;
+      document.getElementById('sval-' + s.id).textContent = readouts[v - 1];
+      updateResults(); updateProgress();
+    });
+  });
+}
+
+function buildPills(containerId, options, selectedSet, cls) {
+  const container = document.getElementById(containerId);
+  options.forEach(opt => {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = `pill ${cls}`;
+    pill.textContent = opt;
+    pill.setAttribute('aria-pressed', 'false');
+    pill.addEventListener('click', () => {
+      if (selectedSet.has(opt)) { selectedSet.delete(opt); pill.classList.remove('selected'); pill.setAttribute('aria-pressed','false'); }
+      else { selectedSet.add(opt); pill.classList.add('selected'); pill.setAttribute('aria-pressed','true'); }
+      updateResults(); updateProgress();
+    });
+    container.appendChild(pill);
+  });
+}
+
+function updateResults() {
+  const anySelected = selectedInterests.size > 0 || selectedFeels.size > 0 || selectedWorries.size > 0;
+  const area = document.getElementById('results-area');
+  if (!anySelected) { area.style.display = 'none'; return; }
+
+  const scored = suggestions
+    .filter(s => s.match(selectedInterests))
+    .map(s => ({ ...s, _score: s.score(selectedInterests, sliderVals, selectedFeels, selectedWorries) }))
+    .sort((a, b) => b._score - a._score)
+    .slice(0, 7);
+
+  const list = document.getElementById('results-list');
+  list.innerHTML = '';
+
+  if (scored.length === 0) {
+    const el = document.createElement('p');
+    el.className = 'empty-state';
+    el.textContent = 'Nothing specific showed up yet — try picking a few more interests in section 1.';
+    list.appendChild(el);
+  } else {
+    scored.forEach((item, i) => {
+      const tier = i === 0 ? 'high' : i <= 3 ? 'mid' : 'low';
+      const el = document.createElement('div');
+      el.className = 'result-item';
+      el.setAttribute('role', 'listitem');
+      const tagsHtml = item.tags.map(t => `<span class="result-tag">${t}</span>`).join('');
+      el.innerHTML = `
+        <div class="result-rank ${tier}" aria-hidden="true">${i + 1}</div>
+        <div class="result-body">
+          <div class="result-name">${item.title}</div>
+          <div class="result-sub">${item.sub}</div>
+          <div class="result-tags">${tagsHtml}</div>
+        </div>
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  updateExport(scored);
+  area.style.display = 'block';
+}
+
+function updateExport(scored) {
+  const iList = [...selectedInterests].map(id => interests.find(i => i.id === id)?.title).filter(Boolean);
+  const fList = [...selectedFeels];
+  const wList = [...selectedWorries];
+  const sLines = slidersData.map(s => `  ${s.name}:\n    ${s.left} ←→ ${s.right} — ${readouts[sliderVals[s.id]-1]}`);
+  const rLines = scored.slice(0,5).map((s,i) => `  ${i+1}. ${s.title}`);
+
+  let text = 'INTEREST EXPLORER — MY RESULTS\n';
+  text += '═'.repeat(34) + '\n\n';
+  if (iList.length) text += `Things that sounded interesting:\n  ${iList.join(', ')}\n\n`;
+  if (fList.length) text += `What would feel good about a day:\n  ${fList.join('\n  ')}\n\n`;
+  if (wList.length) text += `What sounds hard or draining:\n  ${wList.join('\n  ')}\n\n`;
+  text += `Environment preferences:\n${sLines.join('\n')}\n\n`;
+  if (rLines.length) text += `Directions that came up:\n${rLines.join('\n')}\n\n`;
+  text += 'Note: these are starting points, not decisions.\nThings that sound even a little interesting are worth exploring.';
+
+  document.getElementById('export-box').textContent = text;
+}
+
+function copyResults() {
+  const text = document.getElementById('export-box').textContent;
+  const confirm = document.getElementById('copy-confirm');
+  navigator.clipboard.writeText(text).then(() => {
+    confirm.classList.add('visible');
+    setTimeout(() => confirm.classList.remove('visible'), 3000);
+  }).catch(() => {
+    const box = document.getElementById('export-box');
+    const range = document.createRange();
+    range.selectNode(box);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+    confirm.classList.add('visible');
+    setTimeout(() => confirm.classList.remove('visible'), 3000);
+  });
+}
+
+buildInterests();
+buildSliders();
+buildPills('feel-pills', feelOptions, selectedFeels, 'feel');
+buildPills('worry-pills', worryOptions, selectedWorries, 'worry');
+</script>
+</body>
+</html>

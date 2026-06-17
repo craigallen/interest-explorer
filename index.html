@@ -533,6 +533,18 @@ input[type=range] {
   text-align: center;
   line-height: 1.7;
 }
+.footer-credit {
+  margin-top: 0.5rem;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+.footer-credit a {
+  color: var(--text-tertiary);
+  text-decoration: underline;
+}
+.footer-credit a:hover {
+  color: var(--purple-mid);
+}
 
 .empty-state {
   font-size: 14px;
@@ -659,6 +671,7 @@ input[type=range] {
 
   <footer class="footer">
     <p>There's no deadline. Come back whenever. Things change — and so will your answers.</p>
+    <p class="footer-credit">Made by <a href="https://github.com/craigallen" target="_blank" rel="noopener">Craig Allen</a></p>
   </footer>
 
 </main>
@@ -685,15 +698,19 @@ const interests = [
 ];
 
 const slidersData = [
-  { id:'social', name:'Working alone vs. with other people', left:'Alone', right:'With others', val:3 },
-  { id:'variety', name:'Familiar routine vs. always something new', left:'Same routine', right:'Always changing', val:3 },
-  { id:'pace', name:'Slow and steady vs. fast-paced', left:'Slow & steady', right:'Fast-paced', val:3 },
-  { id:'creative', name:'How creative does it need to feel?', left:'Doesn\'t matter', right:'Very creative', val:3 },
-  { id:'pressure', name:'How much pressure feels okay?', left:'None at all', right:'Some is fine', val:3 },
-  { id:'indoors', name:'Indoor vs. outdoor environment', left:'Indoors', right:'Outdoors', val:3 },
+  { id:'social', name:'Working alone vs. with other people', left:'Alone', right:'With others', val:3,
+    readouts:['Mostly alone','Leaning alone','Mix of both','Leaning social','Mostly with others'] },
+  { id:'variety', name:'Familiar routine vs. always something new', left:'Same routine', right:'Always changing', val:3,
+    readouts:['Very routine','Mostly routine','Mix of both','Mostly varied','Lots of variety'] },
+  { id:'pace', name:'Slow and steady vs. fast-paced', left:'Slow & steady', right:'Fast-paced', val:3,
+    readouts:['Very slow & steady','Mostly slow','Balanced pace','Mostly fast-paced','Very fast-paced'] },
+  { id:'creative', name:'How creative does it need to feel?', left:'Doesn\'t matter', right:'Very creative', val:3,
+    readouts:['Doesn\'t matter','A little creative','Somewhat creative','Quite creative','Very creative'] },
+  { id:'pressure', name:'How much pressure feels okay?', left:'None at all', right:'Some is fine', val:3,
+    readouts:['No pressure please','Very little','Some is okay','Comfortable with pressure','Bring it on'] },
+  { id:'indoors', name:'Indoor vs. outdoor environment', left:'Indoors', right:'Outdoors', val:3,
+    readouts:['Fully indoors','Mostly indoors','Mix of both','Mostly outdoors','Fully outdoors'] },
 ];
-
-const readouts = ['Not at all', 'A little', 'Somewhere in the middle', 'Quite a bit', 'Very much'];
 
 const feelOptions = [
   'Making something I can see or hold',
@@ -904,13 +921,13 @@ function buildSliders() {
         <input type="range" min="1" max="5" step="1" value="${s.val}" aria-label="${s.name}" data-id="${s.id}">
         <span class="slider-end right">${s.right}</span>
       </div>
-      <div class="slider-readout" id="sval-${s.id}">${readouts[s.val - 1]}</div>
+      <div class="slider-readout" id="sval-${s.id}">${s.readouts[s.val - 1]}</div>
     `;
     container.appendChild(block);
     block.querySelector('input').addEventListener('input', e => {
       const v = parseInt(e.target.value);
       sliderVals[s.id] = v;
-      document.getElementById('sval-' + s.id).textContent = readouts[v - 1];
+      document.getElementById('sval-' + s.id).textContent = s.readouts[v - 1];
       updateResults(); updateProgress();
     });
   });
